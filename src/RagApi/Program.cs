@@ -15,7 +15,8 @@ var app = builder.Build();
 // "dotnet run -- eval": roda a avaliação e sai, sem subir o servidor.
 // "dotnet run -- eval --agentes": avalia a equipe de agentes (roteamento, ferramentas, respostas).
 if (args.Length > 0 && args[0].Equals("eval", StringComparison.OrdinalIgnoreCase))
-    return args.Contains("--agentes")
+    return args.Contains("--busca") ? await SearchEvalRunner.RunAsync(app.Services, providers)
+        : args.Contains("--agentes")
         ? await AgentEvalRunner.RunAsync(app.Services, providers)
         : await EvalRunner.RunAsync(app.Services, providers, args.Skip(1).ToArray());
 

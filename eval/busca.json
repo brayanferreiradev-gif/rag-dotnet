@@ -1,0 +1,156 @@
+[
+  {
+    "id": "erro-tx200-e07",
+    "pergunta": "TX-200 mostrando E07, o que faço?",
+    "fonte": "impressora-tx200.md",
+    "trecho": "O código E07 indica guilhotina travada",
+    "esperado": "Remover o papel preso e pressionar FEED duas vezes."
+  },
+  {
+    "id": "erro-tx450-e07",
+    "pergunta": "TX-450 mostrando E07, o que faço?",
+    "fonte": "impressora-tx450.md",
+    "trecho": "O código E07 indica temperatura baixa demais",
+    "esperado": "Aguardar o ambiente passar de 10 graus."
+  },
+  {
+    "id": "erro-m10-e07",
+    "pergunta": "M10 mostrando E07, o que faço?",
+    "fonte": "maquininha-m10.md",
+    "trecho": "O código E07 indica chave de segurança expirada",
+    "esperado": "Fazer a carga de tabelas pelo menu 9."
+  },
+  {
+    "id": "erro-tx200-e12",
+    "pergunta": "TX-200 mostrando E12, o que faço?",
+    "fonte": "impressora-tx200.md",
+    "trecho": "O código E12 indica falha de memória",
+    "esperado": "Reinstalar o firmware pela retaguarda."
+  },
+  {
+    "id": "erro-tx450-e12",
+    "pergunta": "TX-450 mostrando E12, o que faço?",
+    "fonte": "impressora-tx450.md",
+    "trecho": "O código E12 indica guilhotina travada",
+    "esperado": "Girar a engrenagem lateral no sentido horário."
+  },
+  {
+    "id": "erro-tx450-e03",
+    "pergunta": "TX-450 mostrando E03, o que faço?",
+    "fonte": "impressora-tx450.md",
+    "trecho": "O código E03 indica cabo de rede desconectado",
+    "esperado": "Reconectar o cabo azul na porta LAN."
+  },
+  {
+    "id": "rejeicao-204",
+    "pergunta": "Deu rejeição 204 na nota, como resolvo?",
+    "fonte": "rejeicoes-fiscais.md",
+    "trecho": "A rejeição 204 significa",
+    "esperado": "consulte a nota pela chave antes de emitir outra"
+  },
+  {
+    "id": "rejeicao-539",
+    "pergunta": "Deu rejeição 539 na nota, como resolvo?",
+    "fonte": "rejeicoes-fiscais.md",
+    "trecho": "A rejeição 539 significa",
+    "esperado": "inutilize o número e emita com o próximo"
+  },
+  {
+    "id": "rejeicao-778",
+    "pergunta": "Deu rejeição 778 na nota, como resolvo?",
+    "fonte": "rejeicoes-fiscais.md",
+    "trecho": "A rejeição 778 significa",
+    "esperado": "corrija o NCM no cadastro do produto"
+  },
+  {
+    "id": "rejeicao-806",
+    "pergunta": "Deu rejeição 806 na nota, como resolvo?",
+    "fonte": "rejeicoes-fiscais.md",
+    "trecho": "A rejeição 806 significa",
+    "esperado": "informe o CEST na aba fiscal do produto"
+  },
+  {
+    "id": "rejeicao-897",
+    "pergunta": "Deu rejeição 897 na nota, como resolvo?",
+    "fonte": "rejeicoes-fiscais.md",
+    "trecho": "A rejeição 897 significa",
+    "esperado": "atualize o PDV e reemita a nota"
+  },
+  {
+    "id": "atalho-espera",
+    "pergunta": "Qual tecla deixa a venda em espera?",
+    "fonte": "atalhos-pdv.md",
+    "trecho": "F8 coloca a venda atual em espera",
+    "esperado": "F8."
+  },
+  {
+    "id": "atalho-etiquetas",
+    "pergunta": "Na retaguarda, para que serve o F8?",
+    "fonte": "atalhos-retaguarda.md",
+    "trecho": "F8 manda imprimir etiquetas",
+    "esperado": "Imprimir etiquetas de gôndola."
+  },
+  {
+    "id": "atalho-reimprimir",
+    "pergunta": "Como reimprimo o último cupom?",
+    "fonte": "atalhos-pdv.md",
+    "trecho": "F11 reimprime o último cupom",
+    "esperado": "F11."
+  },
+  {
+    "id": "ficha-lq500",
+    "pergunta": "Qual a garantia do LQ-500?",
+    "fonte": "fichas-de-produtos.md",
+    "trecho": "Modelo Liquidificador Turbo LQ-500",
+    "esperado": "24 meses."
+  },
+  {
+    "id": "ficha-vt60",
+    "pergunta": "O VT-60 é de qual voltagem?",
+    "fonte": "fichas-de-produtos.md",
+    "trecho": "Modelo Ventilador Brisa VT-60",
+    "esperado": "127 V."
+  },
+  {
+    "id": "ficha-af4",
+    "pergunta": "Posso lavar o cesto da AF-4 na lava-louças?",
+    "fonte": "fichas-de-produtos.md",
+    "trecho": "Modelo Fritadeira Crisp AF-4",
+    "esperado": "Não."
+  },
+  {
+    "id": "ficha-cf30",
+    "pergunta": "De quanto em quanto tempo descalcifico a CF-30?",
+    "fonte": "fichas-de-produtos.md",
+    "trecho": "Modelo Cafeteira Aroma CF-30",
+    "esperado": "A cada 2 meses."
+  },
+  {
+    "id": "sin-preco-gondola",
+    "pergunta": "A prateleira mostra um valor e o caixa cobra outro. Qual vale?",
+    "fonte": "marketing-e-promocoes.md",
+    "trecho": "vale o menor preço",
+    "esperado": "O menor preço."
+  },
+  {
+    "id": "sin-dinheiro-falso",
+    "pergunta": "Recebi uma nota que acho que é falsa, e agora?",
+    "fonte": "seguranca-da-loja.md",
+    "trecho": "cédula parecer falsificada",
+    "esperado": "Recusar com educação e chamar o gerente."
+  },
+  {
+    "id": "sin-mudar-horario",
+    "pergunta": "Quero trocar de horário com um colega, como faço?",
+    "fonte": "escala-e-ponto.md",
+    "trecho": "permutar turnos",
+    "esperado": "Com 48 horas de antecedência e aprovação do gerente."
+  },
+  {
+    "id": "sin-almoco",
+    "pergunta": "Quanto tempo tenho de almoço?",
+    "fonte": "escala-e-ponto.md",
+    "trecho": "uma hora de pausa",
+    "esperado": "Uma hora, em jornadas acima de 6 horas."
+  }
+]

@@ -286,3 +286,38 @@ C# · .NET 8 · ASP.NET Core Minimal API · Vue.js 3 · Qdrant · Ollama · Clau
 A imagem da arquitetura é gerada a partir de `assets/arquitetura.html` (abra no navegador e tire um print em 1200×1500 se quiser editar).
 
 Os documentos da pasta `docs/` são **fictícios**, criados só para a demonstração.
+
+---
+
+## Busca híbrida: antes e depois
+
+A base cresceu de 7 para 17 documentos, com trechos parecidos de propósito (o mesmo código de erro em três equipamentos, o mesmo atalho em duas telas). Só a busca é medida, sem LLM:
+
+```bash
+cd src/RagApi
+dotnet run --launch-profile claude-code -- eval --busca
+```
+
+| 40 perguntas, top 4 | Certo em 1º | Certo no top 4 |
+|---|:-:|:-:|
+| Só vetor | 50% | 83% |
+| Vetor + palavra-chave (BM25, fusão RRF) | 80% | 95% |
+| Vetor + título do documento em cada trecho | 63% | 93% |
+| Híbrida + título | **83%** | **98%** |
+| Híbrida + título + rerank (Claude Haiku) | 100% | 100% |
+
+Liga com `Rag:Search=Hybrid`, `Rag:TitleInChunks=true` e, opcionalmente, `Rag:Rerank=true`. O gabarito difícil está em [`eval/busca.json`](eval/busca.json) e os relatórios em [`eval/resultados/`](eval/resultados/).
+
+O rerank faz uma chamada de LLM por pergunta e é bem mais lento. Como chegou a 100%, o gabarito precisa ficar mais difícil.
+
+Nas respostas finais (`eval`, 24 perguntas, Claude Haiku respondendo e julgando), com a mesma base de 17 documentos:
+
+| | Só vetor | Híbrida + título |
+|---|:-:|:-:|
+| Respostas corretas | 80% (16/20) | 100% (20/20) |
+| Fidelidade | 80% | 100% |
+| Recusa correta | 4/4 | 4/4 |
+
+É uma rodada só de cada, e o juiz é o mesmo modelo que responde.
+
+Ressalvas: os documentos são fictícios e foram escritos para testar este problema, e a base continua pequena (30 trechos).

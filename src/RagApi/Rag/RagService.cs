@@ -18,6 +18,18 @@ public sealed class RagOptions
 
     /// <summary>Quantas mensagens anteriores da conversa levar em conta.</summary>
     public int MaxHistoryMessages { get; set; } = 6;
+
+    /// <summary>"Vector" (só significado) ou "Hybrid" (significado + palavra-chave).</summary>
+    public string Search { get; set; } = "Vector";
+
+    /// <summary>Coloca o título do documento em cada trecho, para o trecho não "esquecer" de quem fala.</summary>
+    public bool TitleInChunks { get; set; }
+
+    /// <summary>Pede para o LLM reordenar os candidatos antes de escolher o TopK.</summary>
+    public bool Rerank { get; set; }
+
+    /// <summary>Quantos candidatos cada busca traz antes da fusão e do rerank.</summary>
+    public int Candidates { get; set; } = 12;
 }
 
 public sealed record IngestResult(string Source, int Chunks);
@@ -62,6 +74,12 @@ public sealed partial class RagService(
     {
         var chunks = TextChunker.Split(text, _opt.ChunkSize, _opt.ChunkOverlap);
         if (chunks.Count == 0) return new IngestResult(source, 0);
+
+        if (_opt.TitleInChunks && text.TrimStart().StartsWith("# "))
+        {
+            var title = text.TrimStart().Split('\n')[0].TrimStart('#', ' ').Trim();
+            chunks = chunks.Select((c, i) => i == 0 ? c : $"Documento: {title}\n\n{c}").ToList();
+        }
 
         var vectors = new List<float[]>(chunks.Count);
         foreach (var batch in chunks.Chunk(_opt.EmbeddingBatchSize))
@@ -115,10 +133,7 @@ public sealed partial class RagService(
         // Com histórico, o LLM primeiro reescreve a pergunta de forma completa.
         var searchQuery = recent.Count == 0 ? question : await CondenseQuestionAsync(question, recent, ct);
 
-        var queryVector = (await embeddings.EmbedAsync([searchQuery], EmbeddingInput.Query, ct))[0];
-        var hits = (await store.SearchAsync(queryVector, _opt.TopK, ct: ct))
-            .Where(h => h.Score >= _opt.MinScore)
-            .ToList();
+        var hits = await RetrieveAsync(searchQuery, ct: ct);
 
         // Sem contexto relevante, nem chamamos o LLM: é a defesa mais simples contra alucinação.
         if (hits.Count == 0)
@@ -138,9 +153,43 @@ public sealed partial class RagService(
         string query, IReadOnlyCollection<string>? sources = null, CancellationToken ct = default)
     {
         var vector = (await embeddings.EmbedAsync([query], EmbeddingInput.Query, ct))[0];
-        return (await store.SearchAsync(vector, _opt.TopK, sources, ct))
-            .Where(h => h.Score >= _opt.MinScore)
-            .ToList();
+        var hybrid = _opt.Search.Equals("Hybrid", StringComparison.OrdinalIgnoreCase);
+        var candidates = Math.Max(_opt.TopK, _opt.Candidates);
+
+        // Híbrida precisa da nota de todos os trechos, porque a palavra-chave pode achar um mal colocado no vetor.
+        var all = await store.SearchAsync(vector, hybrid ? 10_000 : candidates, sources, ct);
+
+        // Se nada se parece com a pergunta, continua valendo o "não encontrei".
+        if (all.Count == 0 || all[0].Score < _opt.MinScore) return [];
+
+        IReadOnlyList<SearchHit> ranked = all.Where(h => h.Score >= _opt.MinScore).Take(candidates).ToList();
+        if (hybrid)
+        {
+            var byKeyword = Keyword.Rank(query, all.Select(h => h.Text).ToList()).Take(candidates).Select(i => all[i]).ToList();
+            ranked = Keyword.Fuse(ranked, byKeyword);
+        }
+
+        if (_opt.Rerank) ranked = await RerankAsync(query, ranked.Take(candidates).ToList(), ct);
+        return ranked.Take(_opt.TopK).ToList();
+    }
+
+    private async Task<IReadOnlyList<SearchHit>> RerankAsync(string query, IReadOnlyList<SearchHit> hits, CancellationToken ct)
+    {
+        var prompt = new StringBuilder($"Pergunta: {query}\n\nTrechos:\n");
+        for (var i = 0; i < hits.Count; i++)
+            prompt.Append($"\n[{i + 1}] (fonte: {hits[i].Source})\n{hits[i].Text}\n");
+        prompt.Append($"\nResponda APENAS com os números dos {_opt.TopK} trechos que melhor respondem, do melhor para o pior, separados por vírgula.");
+
+        var raw = await chat.CompleteAsync("Você ordena trechos por relevância. Responda somente com números.",
+            [ChatTurn.User(prompt.ToString())], ct);
+
+        var chosen = System.Text.RegularExpressions.Regex.Matches(raw, @"\d+")
+            .Select(m => int.TryParse(m.Value, out var n) ? n - 1 : -1)
+            .Where(n => n >= 0 && n < hits.Count).Distinct()
+            .Select(n => hits[n]).ToList();
+
+        // O que o modelo não citou continua na ordem original, depois dos escolhidos.
+        return chosen.Concat(hits.Except(chosen)).ToList();
     }
 
     private const string CondensePrompt = """
